@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Loja de Brincadeira</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 44px; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#FFF6E9;
+        --bg2:#FFEFD6;
+        --card:#FFFFFF;
+        --card2:#FFFDF8;
+        --ink:#23201B;
+        --muted:#6B6257;
+        --line:#F0DFC6;
+        --orange:#FF6B1A;
+        --orange-dark:#E85A0C;
+        --green:#0E9F6E;
+        --green-dark:#0B7D57;
+        --green-soft:#E6F7EF;
+        --yellow:#FFC531;
+        --red:#E5484D;
+        --shadow:0 10px 30px rgba(90,55,0,.10);
+        --radius:20px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#171512;
+          --bg2:#1F1B16;
+          --card:#24211C;
+          --card2:#2A2721;
+          --ink:#FFF6E9;
+          --muted:#C9BBA6;
+          --line:#3A342A;
+          --green-soft:#17382C;
+          --shadow:0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      body{ margin:0; background:var(--bg); color:var(--ink); font-family:"Nunito",system-ui,sans-serif; }
+      a{ color:inherit; }
+      .wrap{ max-width:980px; margin:0 auto; padding:18px 16px 40px; }
+      /* Saldo */
+      .saldo-card{
+        background:var(--green); color:#fff; border-radius:28px; padding:22px 20px 18px;
+        box-shadow:0 16px 32px rgba(14,159,110,.28); position:relative; overflow:hidden;
+      }
+      .saldo-card::after{
+        content:""; position:absolute; right:-30px; top:-30px; width:150px; height:150px; border-radius:50%;
+        background:rgba(255,255,255,.14);
+      }
+      .saldo-label{ font-weight:800; letter-spacing:.06em; text-transform:uppercase; font-size:.78rem; opacity:.92; }
+      .saldo-value{ font-family:"Baloo 2",cursive; font-size:3.4rem; line-height:1; font-weight:800; margin:6px 0 4px; letter-spacing:-.02em; }
+      .saldo-sub{ font-weight:700; opacity:.95; font-size:.95rem; }
+      .saldo-stats{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; position:relative; z-index:1; }
+      .stat{ background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:10px 12px; min-width:118px; flex:1; }
+      .stat b{ display:block; font-family:"Baloo 2"; font-size:1.25rem; line-height:1; }
+      .stat span{ font-size:.82rem; font-weight:700; opacity:.92; }
+      .saldo-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; position:relative; z-index:1; }
+      .btn{
+        border:0; cursor:pointer; font-family:"Nunito"; font-weight:900; border-radius:999px; padding:0 18px;
+        display:inline-flex; align-items:center; justify-content:center; gap:8px; font-size:.95rem; text-decoration:none;
+      }
+      .btn-white{ background:#fff; color:#0B4D35; }
+      .btn-outline-w{ background:transparent; color:#fff; border:2px solid rgba(255,255,255,.75); }
+      .btn-orange{ background:var(--orange); color:#fff; box-shadow:0 8px 18px rgba(255,107,26,.28); }
+      .btn-orange:active{ background:var(--orange-dark); transform:translateY(1px); }
+      .btn-ghost{ background:var(--card); color:var(--ink); border:2px solid var(--line); }
+      .btn-green{ background:var(--green); color:#fff; }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+      /* Sections */
+      .section-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:28px 2px 14px; flex-wrap:wrap; }
+      .section-head h2{ font-family:"Baloo 2"; font-size:1.65rem; margin:0; line-height:1; }
+      .section-head p{ margin:4px 0 0; color:var(--muted); font-weight:700; font-size:.92rem; }
+      /* Products */
+      .grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+      @media(min-width:640px){ .grid{ grid-template-columns:repeat(3,1fr); gap:14px; } }
+      @media(min-width:900px){ .grid{ grid-template-columns:repeat(4,1fr); } }
+      .product{ background:var(--card); border:1px solid var(--line); border-radius:22px; overflow:hidden; box-shadow:var(--shadow); display:flex; flex-direction:column; }
+      .tile{ height:96px; display:flex; align-items:center; justify-content:center; position:relative; }
+      .tile .mono{ font-family:"Baloo 2"; font-weight:800; font-size:2rem; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.12); letter-spacing:-.02em; }
+      .tile .dots{ position:absolute; inset:0; opacity:.22; background-image:radial-gradient(rgba(255,255,255,.9) 1.2px, transparent 1.3px); background-size:16px 16px; }
+      .p-body{ padding:12px 12px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+      .p-name{ font-weight:900; font-size:1.02rem; line-height:1.15; }
+      .p-desc{ color:var(--muted); font-weight:700; font-size:.84rem; line-height:1.35; flex:1; }
+      .p-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:4px; }
+      .price{ font-family:"Baloo 2"; font-weight:800; font-size:1.25rem; color:var(--green-dark); }
+      @media (prefers-color-scheme: dark){ .price{ color:#4ADE9E; } }
+      .buy-btn{ background:var(--orange); color:#fff; border:0; border-radius:999px; padding:0 16px; font-weight:900; cursor:pointer; font-family:"Nunito"; min-width:96px; }
+      .buy-btn:active{ transform:scale(.97); }
+      .buy-btn:disabled{ background:#CFC6B8; color:#fff; cursor:not-allowed; }
+      .owned{ font-size:.78rem; font-weight:900; color:var(--green-dark); background:var(--green-soft); display:inline-flex; padding:4px 8px; border-radius:999px; align-self:flex-start; }
+      @media (prefers-color-scheme: dark){ .owned{ color:#7EF0BE; } }
+      .grid-empty{ grid-column:1/-1; background:var(--card); border:2px dashed var(--line); border-radius:22px; padding:28px 18px; text-align:center; color:var(--muted); font-weight:800; line-height:1.5; }
+      .grid-empty strong{ display:block; color:var(--ink); font-family:"Baloo 2"; font-size:1.3rem; margin-bottom:6px; }
+      /* Sacola */
+      .bag{ background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:var(--shadow); overflow:hidden; }
+      .bag-empty{ padding:22px 18px; text-align:center; color:var(--muted); font-weight:800; }
+      .bag-empty strong{ display:block; color:var(--ink); font-family:"Baloo 2"; font-size:1.2rem; margin-bottom:4px; }
+      .bag-list{ list-style:none; margin:0; padding:6px 0; }
+      .bag-list li{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:11px 16px; border-bottom:1px solid var(--line); font-weight:800; }
+      .bag-list li:last-child{ border-bottom:0; }
+      .bag-list .q{ color:var(--muted); font-weight:900; }
+      .bag-total{ display:flex; justify-content:space-between; align-items:center; padding:14px 16px; background:var(--card2); border-top:2px dashed var(--line); font-weight:900; }
+      .bag-total b{ font-family:"Baloo 2"; font-size:1.3rem; }
+      .whats-area{ padding:16px; background:var(--card2); border-top:1px solid var(--line); }
+      .btn-whats{ background:#25D366; color:#fff; width:100%; min-height:54px; font-size:1.02rem; box-shadow:0 10px 22px rgba(37,211,102,.30); }
+      .btn-whats:active{ background:#1EBE5B; transform:translateY(1px); }
+      .whats-note{ margin:9px 0 0; text-align:center; color:var(--muted); font-weight:700; font-size:.86rem; line-height:1.45; }
+      .whats-note b{ color:var(--ink); }
+      .name-field{ margin-bottom:14px; text-align:left; }
+      .name-field label{ font-size:.95rem; }
+      .name-field input{ background:var(--card); font-size:1.05rem; }
+      .name-field input.invalid{ border-color:var(--red); outline:3px solid rgba(229,72,77,.18); }
+      .name-help{ margin:6px 0 0; color:var(--muted); font-weight:700; font-size:.84rem; line-height:1.4; }
+      .initial-badge{ display:inline-flex; margin-top:8px; background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.25); padding:5px 10px; border-radius:999px; font-weight:800; font-size:.84rem; }
+      /* Perfil / salvamento */
+      .profile-card{ background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:var(--shadow); }
+      .profile-card h3{ font-family:"Baloo 2"; margin:0; font-size:1.25rem; }
+      .profile-card p{ margin:3px 0 0; color:var(--muted); font-weight:700; font-size:.9rem; line-height:1.45; }
+      .profile-form{ display:grid; gap:10px; margin-top:14px; }
+      @media(min-width:640px){ .profile-form{ grid-template-columns:1fr auto; align-items:end; } }
+      .profile-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+      .chip{ border:2px solid var(--line); background:var(--card2); color:var(--ink); border-radius:999px; padding:0 14px; font-family:"Nunito"; font-weight:900; cursor:pointer; display:inline-flex; align-items:center; gap:6px; font-size:.9rem; }
+      .chip.active{ background:var(--green); border-color:var(--green); color:#fff; }
+      .profile-now{ margin-top:12px; font-weight:900; background:var(--green-soft); color:var(--green-dark); border-radius:14px; padding:10px 12px; line-height:1.45; }
+      @media (prefers-color-scheme: dark){ .profile-now{ color:#7EF0BE; } }
+      /* Admin */
+      .admin-locked, .admin-panel{ background:var(--card); border:1px solid var(--line); border-radius:22px; padding:18px; box-shadow:var(--shadow); }
+      .admin-locked{ display:flex; gap:14px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+      .lock-icon{ width:52px; height:52px; border-radius:16px; background:#FFF1D6; display:grid; place-items:center; font-size:1.5rem; flex-shrink:0; }
+      @media (prefers-color-scheme: dark){ .lock-icon{ background:#3A2F14; } }
+      .admin-locked h3, .admin-panel h3{ font-family:"Baloo 2"; margin:0; font-size:1.25rem; }
+      .admin-locked p, .admin-panel p{ margin:3px 0 0; color:var(--muted); font-weight:700; font-size:.9rem; }
+      .form-grid{ display:grid; gap:12px; margin-top:16px; }
+      @media(min-width:640px){ .form-grid{ grid-template-columns:1.4fr 1fr 1fr; } .form-grid .full{ grid-column:1/-1; } }
+      label{ font-weight:900; font-size:.85rem; display:block; margin-bottom:6px; }
+      input, select{ width:100%; border:2px solid var(--line); background:var(--card2); color:var(--ink); border-radius:14px; padding:0 14px; font-family:"Nunito"; font-weight:800; font-size:1rem; }
+      input:focus, select:focus{ outline:3px solid rgba(255,107,26,.28); border-color:var(--orange); }
+      .divider{ height:1px; background:var(--line); margin:20px 0; }
+      /* Modal */
+      .overlay{ position:fixed; inset:0; background:rgba(20,14,4,.55); display:none; align-items:flex-end; justify-content:center; padding:14px; z-index:50; }
+      .overlay.open{ display:flex; }
+      @media(min-width:640px){ .overlay{ align-items:center; } }
+      .modal{ background:var(--card); width:100%; max-width:420px; border-radius:24px; padding:22px 20px 20px; box-shadow:0 24px 60px rgba(0,0,0,.3); }
+      .modal h3{ font-family:"Baloo 2"; font-size:1.5rem; margin:0 0 6px; }
+      .modal p{ color:var(--muted); font-weight:700; margin:0 0 16px; line-height:1.45; }
+      .pin-input{ text-align:center; font-size:1.6rem; letter-spacing:.35em; font-family:"Baloo 2"; }
+      .modal-actions{ display:flex; gap:10px; margin-top:14px; }
+      .modal-actions .btn{ flex:1; }
+      .error{ color:var(--red); font-weight:900; font-size:.9rem; min-height:20px; margin-top:8px; }
+      /* Toast */
+      .toast{ position:fixed; left:50%; bottom:18px; transform:translateX(-50%) translateY(20px); background:#23201B; color:#fff; padding:12px 18px; border-radius:999px; font-weight:900; box-shadow:0 12px 30px rgba(0,0,0,.25); opacity:0; pointer-events:none; transition:.25s; z-index:60; max-width:92vw; text-align:center; font-size:.95rem; }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      .toast.err{ background:var(--red); }
+      .hint{ margin-top:22px; text-align:center; color:var(--muted); font-weight:700; font-size:.88rem; line-height:1.5; }
+      .hidden{ display:none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- SALDO -->
+      <section class="saldo-card" aria-label="Seu saldo">
+        <div class="saldo-label">💰 Seu saldo de brincadeira</div>
+        <div class="saldo-value" id="saldoValue">R$ 0,00</div>
+        <div class="saldo-sub">Dinheiro de mentirinha pra gastar na loja com os amigos</div>
+        <div class="initial-badge">🎬 Cada um começa com <span id="saldoInicialInfo" style="margin-left:4px">R$ 0,00</span></div>
+        <div class="initial-badge">👤 Jogando como: <span id="currentUserName" style="margin-left:4px">convidado</span></div>
+        <div class="saldo-stats">
+          <div class="stat"><b id="statGasto">R$ 0,00</b><span>já gastou</span></div>
+          <div class="stat"><b id="statItens">0</b><span>itens comprados</span></div>
+          <div class="stat"><b id="statCompras">0</b><span>compras feitas</span></div>
+        </div>
+        <div class="saldo-actions">
+          <button class="btn btn-white" id="btnAdminTop" type="button">🔒 Área do vendedor</button>
+          <button class="btn btn-outline-w" id="btnReset" type="button">↺ Voltar pra R$ 0,00</button>
+        </div>
+      </section>
+
+      <!-- PERFIL / SALVAMENTO -->
+      <div class="section-head">
+        <div>
+          <h2>👤 Seu nome de usuário</h2>
+          <p>Digita só o seu nome — sem senha — e sua brincadeira fica salva com esse nome.</p>
+        </div>
+      </div>
+      <section class="profile-card" aria-label="Seu perfil salvo">
+        <h3>💾 Salvar com seu nome</h3>
+        <p>Por exemplo: se você é o <b>Miguel</b>, digita “Miguel”, aperta em salvar e pronto. Seu saldo e sua sacola ficam guardados com esse nome enquanto a página estiver aberta. Depois, é só digitar o mesmo nome de novo pra voltar de onde parou — pode trocar de amigo e cada um fica com o seu saldo e a sua sacola.</p>
+        <form class="profile-form" id="formProfile">
+          <div>
+            <label for="profileName">Nome de usuário</label>
+            <input id="profileName" type="text" placeholder="Ex: Miguel" autocomplete="off" maxlength="40" />
+          </div>
+          <button class="btn btn-green" type="submit">Salvar e entrar</button>
+        </form>
+        <div class="profile-now hidden" id="profileNow"></div>
+        <div class="profile-chips" id="profileChips" aria-label="Usuários salvos"></div>
+      </section>
+
+      <!-- LOJA -->
+      <div class="section-head">
+        <div>
+          <h2>🛒 Vitrine da loja</h2>
+          <p>Escolhe um docinho e toca em <b>Comprar</b> — o valor sai do seu saldo na hora e vai pra sua sacola.</p>
+        </div>
+        <span class="owned" id="countProducts">0 produtos</span>
+      </div>
+      <section class="grid" id="productGrid" aria-label="Produtos"></section>
+
+      <!-- SACOLA -->
+      <div class="section-head">
+        <div>
+          <h2>🎒 Sua sacola</h2>
+          <p>Tudo que você já comprou. Depois é só mandar a lista direto no WhatsApp!</p>
+        </div>
+        <button class="btn btn-ghost hidden" id="btnClearBag" type="button">Esvaziar e devolver o dinheiro</button>
+      </div>
+      <section class="bag" id="bagBox">
+        <div class="bag-empty" id="bagEmpty">
+          <strong>Sacola vazia por enquanto</strong>
+          Escolhe um docinho ali em cima pra começar!
+        </div>
+        <ul class="bag-list hidden" id="bagList"></ul>
+        <div class="bag-total hidden" id="bagTotalRow"><span>Total gasto</span><b id="bagTotal">R$ 0,00</b></div>
+        <div class="whats-area hidden" id="whatsArea">
+          <div class="name-field">
+            <label for="buyerName">✍️ Seu nome — obrigatório *</label>
+            <input id="buyerName" type="text" placeholder="Escreve seu nome aqui. Ex: João, Maria..." autocomplete="name" maxlength="60" />
+            <p class="name-help">Tem que colocar o nome pra ele saber quem fez o pedido. Seu nome vai junto na mensagem do WhatsApp.</p>
+            <div class="error" id="nameError" aria-live="polite"></div>
+          </div>
+          <a class="btn btn-whats" id="btnWhatsApp" href="https://wa.me/5561996389830" target="_blank" rel="noopener">💬 Enviar lista no WhatsApp</a>
+          <p class="whats-note">Abre o WhatsApp com seu nome e a lista prontinha pro número <b>(61) 99638-9830</b> — é só apertar enviar lá.</p>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <div class="section-head">
+        <div>
+          <h2>🔑 Adicionar coisas novas</h2>
+          <p>Só quem sabe a senha pode mexer aqui.</p>
+        </div>
+      </div>
+
+      <section class="admin-locked" id="adminLocked">
+        <div style="display:flex;gap:14px;align-items:center;min-width:240px;flex:1">
+          <div class="lock-icon">🔒</div>
+          <div>
+            <h3>Área trancada</h3>
+            <p>Digite a senha pra adicionar produto, colocar o valor que quiser de saldo e mudar o valor inicial de cada um.</p>
+          </div>
+        </div>
+        <button class="btn btn-orange" id="btnUnlock" type="button">Digitar a senha</button>
+      </section>
+
+      <section class="admin-panel hidden" id="adminPanel">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
+          <div>
+            <h3>✅ Área liberada!</h3>
+            <p>Agora você pode inventar produto, adicionar quanto quiser de saldo e escolher o valor inicial de cada um.</p>
+          </div>
+          <button class="btn btn-ghost" id="btnLock" type="button">Trancar de novo</button>
+        </div>
+
+        <form id="formProduct">
+          <div class="form-grid">
+            <div>
+              <label for="pName">Nome do produto</label>
+              <input id="pName" type="text" placeholder="Ex: Pipoca, Fini, Suco..." autocomplete="off" required />
+            </div>
+            <div>
+              <label for="pPrice">Preço (R$)</label>
+              <input id="pPrice" type="number" min="0.10" step="0.10" placeholder="1,00" required />
+            </div>
+            <div>
+              <label for="pColor">Cor da caixinha</label>
+              <select id="pColor">
+                <option value="#FF6B1A">Laranja</option>
+                <option value="#E5484D">Vermelho</option>
+                <option value="#0E9F6E">Verde</option>
+                <option value="#F5A623">Amarelo escuro</option>
+                <option value="#2F7DE1">Azul</option>
+                <option value="#8B5CF6">Roxo</option>
+                <option value="#EC4899">Rosa</option>
+                <option value="#795548">Marrom chocolate</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="pDesc">Descrição curtinha (opcional)</label>
+              <input id="pDesc" type="text" placeholder="Ex: bem docinho, geladinho, crocante..." autocomplete="off" />
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-orange" type="submit">+ Adicionar na loja</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <form id="formSaldo">
+          <h3 style="font-size:1.1rem">💵 Adicionar quanto você quiser</h3>
+          <p>Digite qualquer valor — pode ser R$ 3, R$ 17, R$ 100, o que você quiser — e ele entra no saldo na hora.</p>
+          <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end">
+            <div>
+              <label for="addAmount">Quanto quer adicionar? (R$)</label>
+              <input id="addAmount" type="number" min="0.10" step="0.10" placeholder="Ex: 17,50" required />
+            </div>
+            <button class="btn btn-green" type="submit">Adicionar esse valor</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn btn-ghost quick-add" data-amt="5">+ R$ 5</button>
+            <button type="button" class="btn btn-ghost quick-add" data-amt="10">+ R$ 10</button>
+            <button type="button" class="btn btn-ghost quick-add" data-amt="20">+ R$ 20</button>
+            <button type="button" class="btn btn-ghost quick-add" data-amt="50">+ R$ 50</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <form id="formInitial">
+          <h3 style="font-size:1.1rem">🎬 Valor inicial de cada um</h3>
+          <p>É com quanto cada pessoa começa quando recomeça a brincadeira. Hoje está em <b id="currentInitialLabel">R$ 0,00</b>.</p>
+          <div class="form-grid" style="grid-template-columns:1fr auto;align-items:end">
+            <div>
+              <label for="initialAmount">Novo valor inicial (R$)</label>
+              <input id="initialAmount" type="number" min="0" step="0.10" placeholder="Ex: 0, 30, 50, 100..." required />
+            </div>
+            <button class="btn btn-green" type="submit">Salvar valor inicial</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="0">R$ 0</button>
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="10">R$ 10</button>
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="20">R$ 20</button>
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="30">R$ 30</button>
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="50">R$ 50</button>
+            <button type="button" class="btn btn-ghost quick-initial" data-amt="100">R$ 100</button>
+          </div>
+          <button type="button" class="btn btn-orange" id="btnApplyInitialNow" style="margin-top:12px">Usar esse valor inicial agora e recomeçar</button>
+          <p style="margin-top:8px">Se só salvar, o novo valor vale na próxima vez que apertar em “Recomeçar”. Se apertar no botão laranja, o saldo já vira esse valor agora e a sacola esvazia.</p>
+        </form>
+      </section>
+
+      <p class="hint">Loja de brincadeira — nenhum dinheiro de verdade é usado aqui.<br />É só pra se divertir com os amigos. Você pode me pedir pra mudar os produtos e os preços quando quiser!</p>
+    </main>
+
+    <!-- MODAL SENHA -->
+    <div class="overlay" id="pinOverlay" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+      <div class="modal">
+        <h3 id="pinTitle">🔒 Qual é a senha?</h3>
+        <p>Digite a senha do vendedor pra liberar a área de adicionar produtos, adicionar quanto quiser de saldo e mudar o valor inicial.</p>
+        <form id="formPin">
+          <input class="pin-input" id="pinInput" type="password" inputmode="numeric" autocomplete="off" placeholder="••••" maxlength="12" />
+          <div class="error" id="pinError"></div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-ghost" id="btnCancelPin">Cancelar</button>
+            <button type="submit" class="btn btn-orange">Liberar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL RESET -->
+    <div class="overlay" id="resetOverlay" role="dialog" aria-modal="true">
+      <div class="modal">
+        <h3>↺ Recomeçar a brincadeira?</h3>
+        <p>Seu saldo volta pra <b id="resetAmountText">R$ 0,00</b> (o valor inicial que o vendedor escolheu) e a sacola esvazia. Os produtos que você adicionou continuam na loja.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="btnCancelReset">Não, voltar</button>
+          <button type="button" class="btn btn-orange" id="btnConfirmReset">Sim, recomeçar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      var SENHA = "1234";
+      var saldoInicial = 0;
+      var WHATSAPP_NUMBER = "5561996389830"; // (61) 99638-9830 com DDI do Brasil
+
+      var products = [
+        { id: 1, name: "Fini", desc: "Tubinhos docinhos e azedinhos", price: 3.00, color: "#8B5CF6" },
+        { id: 2, name: "Balinha de caramelo", desc: "Balinha macia de caramelo", price: 0.50, color: "#F5A623" },
+        { id: 3, name: "Bis", desc: "Chocolate crocante em pedacinhos", price: 1.50, color: "#2F7DE1" },
+        { id: 4, name: "Pirulito de coração", desc: "Pirulito em formato de coração", price: 1.00, color: "#E5484D" },
+        { id: 5, name: "Chiclete", desc: "Chiclete pra fazer bolinha", price: 0.25, color: "#EC4899" },
+        { id: 6, name: "Chocolate sortido", desc: "Chocolates variados, uma surpresa a cada um", price: 4.50, color: "#795548" }
+      ];
+
+      var nextId = 7;
+      var saldo = saldoInicial;
+      var bag = {}; // id -> qty
+      var totalCompras = 0; // number of buy clicks
+      var unlocked = false;
+      var buyerName = "";
+
+      // Salvamento por nome de usuário (sem senha)
+      var profiles = {}; // chave (nome em minúsculas) -> { name, saldo, bag, totalCompras }
+      var currentUser = null; // nome que está jogando agora
+      function profileKey(name){ return name.trim().toLowerCase(); }
+      function saveCurrentProfile(){
+        if (!currentUser) return;
+        profiles[profileKey(currentUser)] = {
+          name: currentUser,
+          saldo: saldo,
+          bag: Object.assign({}, bag),
+          totalCompras: totalCompras
+        };
+      }
+      function enterProfile(rawName, silent){
+        var name = (rawName || "").trim().replace(/\s+/g, " ");
+        if (!name){ showToast("Digita seu nome de usuário pra salvar! ✍️", true); return false; }
+        saveCurrentProfile();
+        var key = profileKey(name);
+        var existing = profiles[key];
+        if (existing){
+          currentUser = existing.name;
+          saldo = existing.saldo;
+          bag = Object.assign({}, existing.bag);
+          totalCompras = existing.totalCompras;
+        } else {
+          currentUser = name;
+          saldo = saldoInicial;
+          bag = {};
+          totalCompras = 0;
+          profiles[key] = { name: currentUser, saldo: saldo, bag: {}, totalCompras: 0 };
+        }
+        buyerName = currentUser;
+        var bi = document.getElementById("buyerName");
+        if (bi) bi.value = currentUser;
+        var pi = document.getElementById("profileName");
+        if (pi) pi.value = currentUser;
+        render();
+        if (!silent) showToast(existing ? "Bem-vindo de volta, " + currentUser + "! Sua brincadeira tava salva 💾" : "Perfil de " + currentUser + " salvo! É só digitar esse nome pra voltar 💾");
+        return true;
+      }
+      function renderProfiles(){
+        var nameEl = document.getElementById("currentUserName");
+        if (nameEl) nameEl.textContent = currentUser || "convidado";
+        var now = document.getElementById("profileNow");
+        if (now){
+          if (currentUser){
+            now.classList.remove("hidden");
+            now.textContent = "✅ Salvo como " + currentUser + " — saldo de " + fmt(saldo) + " e " + totalItens() + (totalItens() === 1 ? " item" : " itens") + " na sacola.";
+          } else {
+            now.classList.add("hidden");
+            now.textContent = "";
+          }
+        }
+        var chips = document.getElementById("profileChips");
+        if (!chips) return;
+        chips.innerHTML = "";
+        Object.keys(profiles).forEach(function(key){
+          var p = profiles[key];
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip" + (currentUser && profileKey(currentUser) === key ? " active" : "");
+          b.textContent = "👤 " + p.name + " · " + fmt(p.saldo);
+          b.addEventListener("click", function(){ enterProfile(p.name); });
+          chips.appendChild(b);
+        });
+      }
+
+      function fmt(v){
+        return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function initials(name){
+        var parts = name.trim().split(/\s+/);
+        if (parts.length === 1) return parts[0].slice(0,2).toUpperCase();
+        return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+      }
+      function totalGasto(){
+        var t = 0;
+        Object.keys(bag).forEach(function(id){
+          var p = products.find(function(x){ return x.id == id; });
+          if (p) t += p.price * bag[id];
+        });
+        return t;
+      }
+      function totalItens(){
+        var t = 0;
+        Object.keys(bag).forEach(function(id){ t += bag[id]; });
+        return t;
+      }
+      function getBuyerName(){
+        var el = document.getElementById("buyerName");
+        return el ? el.value.trim() : buyerName.trim();
+      }
+      function buildWhatsAppLink(){
+        var nome = getBuyerName();
+        var lines = [];
+        lines.push("🛒 *Pedido — Loja de Brincadeira*");
+        lines.push("👤 *Quem fez o pedido: " + (nome || "— sem nome —") + "*");
+        lines.push("");
+        Object.keys(bag).forEach(function(id){
+          var p = products.find(function(x){ return x.id == id; });
+          if (!p) return;
+          lines.push("• " + p.name + " × " + bag[id] + " — " + fmt(p.price * bag[id]));
+        });
+        lines.push("");
+        lines.push("*Total: " + fmt(totalGasto()) + "*");
+        lines.push("Saldo que sobrou: " + fmt(saldo));
+        var text = lines.join("\n");
+        return "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+      }
+
+      var toastTimer = null;
+      function showToast(msg, isErr){
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.className = "toast show" + (isErr ? " err" : "");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ el.className = "toast"; }, 2600);
+      }
+
+      function render(){
+        document.getElementById("saldoValue").textContent = fmt(saldo);
+        document.getElementById("statGasto").textContent = fmt(totalGasto());
+        document.getElementById("statItens").textContent = String(totalItens());
+        document.getElementById("statCompras").textContent = String(totalCompras);
+        document.getElementById("countProducts").textContent = products.length + (products.length === 1 ? " produto" : " produtos");
+        var initInfo = document.getElementById("saldoInicialInfo");
+        if (initInfo) initInfo.textContent = fmt(saldoInicial);
+        var initLabel = document.getElementById("currentInitialLabel");
+        if (initLabel) initLabel.textContent = fmt(saldoInicial);
+        var resetTxt = document.getElementById("resetAmountText");
+        if (resetTxt) resetTxt.textContent = fmt(saldoInicial);
+        var resetBtn = document.getElementById("btnReset");
+        if (resetBtn) resetBtn.textContent = "↺ Voltar pra " + fmt(saldoInicial);
+
+        var grid = document.getElementById("productGrid");
+        grid.innerHTML = "";
+        if (products.length === 0){
+          var emptyBox = document.createElement("div");
+          emptyBox.className = "grid-empty";
+          emptyBox.innerHTML = "<strong>🛒 Loja vazia por enquanto</strong>Nenhum produto aqui ainda.<br />O vendedor coloca os doces e as coisas novas na área trancada aqui embaixo, com a senha.";
+          grid.appendChild(emptyBox);
+        }
+        products.forEach(function(p){
+          var qty = bag[p.id] || 0;
+          var canBuy = saldo >= p.price;
+          var card = document.createElement("article");
+          card.className = "product";
+          card.innerHTML =
+            '<div class="tile" style="background:' + p.color + '"><span class="dots"></span><span class="mono"></span></div>' +
+            '<div class="p-body">' +
+              '<div class="p-name"></div>' +
+              '<div class="p-desc"></div>' +
+              (qty ? '<span class="owned">Você tem ' + qty + ' na sacola</span>' : '') +
+              '<div class="p-row"><span class="price">' + fmt(p.price) + '</span>' +
+              '<button type="button" class="buy-btn" ' + (canBuy ? "" : "disabled") + '>' + (canBuy ? "Comprar" : "Sem saldo") + '</button></div>' +
+            '</div>';
+          card.querySelector(".mono").textContent = initials(p.name);
+          card.querySelector(".p-name").textContent = p.name;
+          card.querySelector(".p-desc").textContent = p.desc || "";
+          card.querySelector(".buy-btn").addEventListener("click", function(){ buy(p.id); });
+          grid.appendChild(card);
+        });
+
+        // Bag
+        var has = totalItens() > 0;
+        document.getElementById("bagEmpty").classList.toggle("hidden", has);
+        document.getElementById("bagList").classList.toggle("hidden", !has);
+        document.getElementById("bagTotalRow").classList.toggle("hidden", !has);
+        document.getElementById("btnClearBag").classList.toggle("hidden", !has);
+        document.getElementById("whatsArea").classList.toggle("hidden", !has);
+        if (has) document.getElementById("btnWhatsApp").href = buildWhatsAppLink();
+        var list = document.getElementById("bagList");
+        list.innerHTML = "";
+        Object.keys(bag).forEach(function(id){
+          var p = products.find(function(x){ return x.id == id; });
+          if (!p) return;
+          var li = document.createElement("li");
+          var left = document.createElement("span");
+          left.textContent = p.name + " ";
+          var q = document.createElement("span");
+          q.className = "q";
+          q.textContent = "× " + bag[id];
+          left.appendChild(q);
+          var right = document.createElement("span");
+          right.textContent = fmt(p.price * bag[id]);
+          li.appendChild(left); li.appendChild(right);
+          list.appendChild(li);
+        });
+        document.getElementById("bagTotal").textContent = fmt(totalGasto());
+        saveCurrentProfile();
+        renderProfiles();
+      }
+
+      function buy(id){
+        var p = products.find(function(x){ return x.id === id; });
+        if (!p) return;
+        if (saldo < p.price){
+          showToast("Saldo insuficiente pra comprar " + p.name + " 😢", true);
+          return;
+        }
+        saldo = Math.round((saldo - p.price) * 100) / 100;
+        bag[id] = (bag[id] || 0) + 1;
+        totalCompras++;
+        render();
+        showToast("Você comprou " + p.name + " por " + fmt(p.price) + "! 🎉");
+      }
+
+      // PIN modal
+      var pinOverlay = document.getElementById("pinOverlay");
+      function openPin(){
+        if (unlocked){
+          document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+        document.getElementById("pinError").textContent = "";
+        document.getElementById("pinInput").value = "";
+        pinOverlay.classList.add("open");
+        setTimeout(function(){ document.getElementById("pinInput").focus(); }, 60);
+      }
+      function closePin(){ pinOverlay.classList.remove("open"); }
+      document.getElementById("btnUnlock").addEventListener("click", openPin);
+      document.getElementById("btnAdminTop").addEventListener("click", openPin);
+      document.getElementById("btnCancelPin").addEventListener("click", closePin);
+      pinOverlay.addEventListener("click", function(e){ if (e.target === pinOverlay) closePin(); });
+      document.getElementById("formPin").addEventListener("submit", function(e){
+        e.preventDefault();
+        var val = document.getElementById("pinInput").value.trim();
+        if (val === SENHA){
+          unlocked = true;
+          closePin();
+          document.getElementById("adminLocked").classList.add("hidden");
+          document.getElementById("adminPanel").classList.remove("hidden");
+          document.getElementById("btnAdminTop").textContent = "✅ Área liberada";
+          showToast("Senha certa! Área liberada 🔓");
+          document.getElementById("adminPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          document.getElementById("pinError").textContent = "Senha errada. Tenta de novo!";
+          document.getElementById("pinInput").value = "";
+          document.getElementById("pinInput").focus();
+        }
+      });
+      document.getElementById("btnLock").addEventListener("click", function(){
+        unlocked = false;
+        document.getElementById("adminPanel").classList.add("hidden");
+        document.getElementById("adminLocked").classList.remove("hidden");
+        document.getElementById("btnAdminTop").textContent = "🔒 Área do vendedor";
+        showToast("Área trancada de novo 🔒");
+      });
+
+      // Add product
+      document.getElementById("formProduct").addEventListener("submit", function(e){
+        e.preventDefault();
+        var name = document.getElementById("pName").value.trim();
+        var price = parseFloat(document.getElementById("pPrice").value);
+        var color = document.getElementById("pColor").value;
+        var desc = document.getElementById("pDesc").value.trim();
+        if (!name || !(price > 0)){ showToast("Coloca um nome e um preço maior que zero!", true); return; }
+        products.unshift({ id: nextId++, name: name, desc: desc || "Produto novo da loja", price: Math.round(price*100)/100, color: color });
+        this.reset();
+        render();
+        showToast(name + " entrou na loja por " + fmt(price) + "! 🆕");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        setTimeout(function(){
+          var gridTop = document.getElementById("productGrid");
+          if (gridTop) gridTop.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 350);
+      });
+
+      // Add saldo
+      function addSaldo(amt){
+        if (!(amt > 0)){ showToast("Coloca um valor maior que zero!", true); return; }
+        saldo = Math.round((saldo + amt) * 100) / 100;
+        render();
+        showToast("Saldo novo: " + fmt(saldo) + " 💰");
+      }
+      document.getElementById("formSaldo").addEventListener("submit", function(e){
+        e.preventDefault();
+        var raw = document.getElementById("addAmount").value;
+        var amt = parseFloat(String(raw).replace(",", "."));
+        addSaldo(amt);
+        this.reset();
+      });
+      document.querySelectorAll(".quick-add").forEach(function(b){
+        b.addEventListener("click", function(){ addSaldo(parseFloat(b.getAttribute("data-amt"))); });
+      });
+
+      // Valor inicial
+      function setInitialValue(amt, applyNow){
+        if (!(amt >= 0)){ showToast("Coloca um valor inicial válido (zero ou mais)!", true); return false; }
+        saldoInicial = Math.round(amt * 100) / 100;
+        if (applyNow){
+          saldo = saldoInicial;
+          bag = {};
+          totalCompras = 0;
+        }
+        render();
+        if (applyNow){
+          showToast("Pronto! Todo mundo começa com " + fmt(saldoInicial) + " e seu saldo já virou esse valor 🎬");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          showToast("Valor inicial salvo: " + fmt(saldoInicial) + " 🎬");
+        }
+        return true;
+      }
+      document.getElementById("formInitial").addEventListener("submit", function(e){
+        e.preventDefault();
+        var amt = parseFloat(String(document.getElementById("initialAmount").value).replace(",", "."));
+        if (setInitialValue(amt, false)) this.reset();
+      });
+      document.querySelectorAll(".quick-initial").forEach(function(b){
+        b.addEventListener("click", function(){
+          document.getElementById("initialAmount").value = b.getAttribute("data-amt");
+          setInitialValue(parseFloat(b.getAttribute("data-amt")), false);
+        });
+      });
+      document.getElementById("btnApplyInitialNow").addEventListener("click", function(){
+        var val = document.getElementById("initialAmount").value;
+        var amt = val ? parseFloat(String(val).replace(",", ".")) : saldoInicial;
+        setInitialValue(amt, true);
+      });
+
+      // Perfil — salvar/entrar só com o nome de usuário, sem senha
+      document.getElementById("formProfile").addEventListener("submit", function(e){
+        e.preventDefault();
+        enterProfile(document.getElementById("profileName").value);
+      });
+
+      // Nome obrigatório — atualiza o link conforme digita e limpa o erro
+      var buyerInput = document.getElementById("buyerName");
+      if (buyerInput){
+        buyerInput.addEventListener("input", function(){
+          buyerName = this.value;
+          this.classList.remove("invalid");
+          document.getElementById("nameError").textContent = "";
+          if (totalItens()) document.getElementById("btnWhatsApp").href = buildWhatsAppLink();
+        });
+      }
+
+      // WhatsApp — só envia se tiver nome
+      document.getElementById("btnWhatsApp").addEventListener("click", function(e){
+        if (!totalItens()){
+          e.preventDefault();
+          showToast("Sua sacola tá vazia — compra alguma coisinha primeiro!", true);
+          return false;
+        }
+        var nome = getBuyerName();
+        if (!nome){
+          e.preventDefault();
+          var inp = document.getElementById("buyerName");
+          inp.classList.add("invalid");
+          document.getElementById("nameError").textContent = "Falta seu nome! Escreve seu nome pra ele saber quem fez o pedido.";
+          inp.focus();
+          inp.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast("Coloca seu nome antes de enviar! ✍️", true);
+          return false;
+        }
+        buyerName = nome;
+        this.href = buildWhatsAppLink();
+        showToast("Abrindo o WhatsApp com o pedido de " + nome + "... 💬");
+      });
+
+      // Clear bag (refund)
+      document.getElementById("btnClearBag").addEventListener("click", function(){
+        var back = totalGasto();
+        if (!back) return;
+        saldo = Math.round((saldo + back) * 100) / 100;
+        bag = {};
+        render();
+        showToast("Sacola esvaziada e " + fmt(back) + " voltou pro seu saldo!");
+      });
+
+      // Reset
+      var resetOverlay = document.getElementById("resetOverlay");
+      document.getElementById("btnReset").addEventListener("click", function(){ resetOverlay.classList.add("open"); });
+      document.getElementById("btnCancelReset").addEventListener("click", function(){ resetOverlay.classList.remove("open"); });
+      resetOverlay.addEventListener("click", function(e){ if (e.target === resetOverlay) resetOverlay.classList.remove("open"); });
+      document.getElementById("btnConfirmReset").addEventListener("click", function(){
+        saldo = saldoInicial;
+        bag = {};
+        totalCompras = 0;
+        resetOverlay.classList.remove("open");
+        render();
+        showToast("Brincadeira recomeçada! Saldo de " + fmt(saldoInicial) + " 🎈");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      render();
+    </script>
+  </body>
+</html>
